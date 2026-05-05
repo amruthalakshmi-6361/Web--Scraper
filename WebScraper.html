@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Web Scraper</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #43cea2, #185a9d);
+            text-align: center;
+            color: white;
+        }
+
+        h2 {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 15px;
+            border: none;
+            background: white;
+            color: black;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: white;
+            color: black;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🌐 Web Scraper (Product Data)</h2>
+
+<button onclick="fetchData()">Fetch Products</button>
+<button onclick="downloadCSV()">Download CSV</button>
+
+<table id="table">
+    <tr>
+        <th>Title</th>
+        <th>Price</th>
+        <th>Rating</th>
+    </tr>
+</table>
+
+<script>
+let products = [];
+
+async function fetchData() {
+    let response = await fetch("https://fakestoreapi.com/products");
+    let data = await response.json();
+
+    let table = document.getElementById("table");
+
+    // Clear old data
+    table.innerHTML = `
+        <tr>
+            <th>Title</th>
+            <th>Price</th>
+            <th>Rating</th>
+        </tr>
+    `;
+
+    products = [];
+
+    data.forEach(item => {
+        let row = table.insertRow();
+
+        let title = item.title;
+        let price = item.price;
+        let rating = item.rating.rate;
+
+        products.push({ title, price, rating });
+
+        row.insertCell(0).innerText = title;
+        row.insertCell(1).innerText = "$" + price;
+        row.insertCell(2).innerText = rating;
+    });
+}
+
+function downloadCSV() {
+    let csv = "Title,Price,Rating\n";
+
+    products.forEach(p => {
+        csv += `${p.title},${p.price},${p.rating}\n`;
+    });
+
+    let blob = new Blob([csv], { type: "text/csv" });
+    let url = URL.createObjectURL(blob);
+
+    let a = document.createElement("a");
+    a.href = url;
+    a.download = "products.csv";
+    a.click();
+}
+</script>
+
+</body>
+</html>
